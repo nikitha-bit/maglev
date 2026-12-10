@@ -37,6 +37,18 @@ func (api *RestAPI) stopsForRouteHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	// An unparseable time is a field error even when the agency is unknown, so it has
+	// to be caught before the agency lookup below. Resolving it to a service date
+	// needs that agency's timezone, so the parse itself stays where it is.
+	if timeParam := r.URL.Query().Get("time"); timeParam != "" {
+		if err := utils.ValidateServiceDate(timeParam); err != nil {
+			api.validationErrorResponse(w, r, map[string][]string{
+				"time": {`Invalid field value for field "time".`},
+			})
+			return
+		}
+	}
+
 	currentAgency, err := api.GtfsManager.GtfsDB.Queries.GetAgency(ctx, agencyID)
 	if err != nil {
 		api.dbErrorResponse(w, r, err)

@@ -49,6 +49,16 @@ func (api *RestAPI) tripsForRouteHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	// Format errors do not need the agency timezone. Catch them before GetAgency so
+	// an unknown agency still returns a field error instead of 200 (empty list). Localized
+	// parse stays after the lookup, where the agency's location is available.
+	if timeParam := query.Get("time"); timeParam != "" {
+		if _, _, timeErrors, ok := utils.ParseTimeParameterOrNow(timeParam, time.UTC, api.Clock); !ok {
+			api.validationErrorResponse(w, r, timeErrors)
+			return
+		}
+	}
+
 	currentAgency, err := api.GtfsManager.GtfsDB.Queries.GetAgency(ctx, agencyID)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

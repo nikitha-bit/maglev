@@ -134,4 +134,18 @@ func TestRouteScheduleAndStops_InvalidParamsPrecedeOwnership(t *testing.T) {
 		assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
 		assert.Equal(t, http.StatusBadRequest, model.Code)
 	})
+
+	t.Run("stops-for-route invalid time with unknown agency", func(t *testing.T) {
+		resp, model := serveApiAndRetrieveEndpoint(t, api,
+			"/api/where/stops-for-route/nope_own-route.json?key=TEST&time=garbage")
+		assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
+		assert.Equal(t, http.StatusBadRequest, model.Code)
+	})
+
+	t.Run("trips-for-route invalid time with unknown agency", func(t *testing.T) {
+		resp, model := serveApiAndRetrieveEndpoint(t, api,
+			"/api/where/trips-for-route/nope_own-route.json?key=TEST&time=garbage")
+		assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
+		assert.Equal(t, http.StatusBadRequest, model.Code)
+	})
 }
